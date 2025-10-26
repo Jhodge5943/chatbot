@@ -27,39 +27,40 @@ except (KeyError, FileNotFoundError):
 st.sidebar.markdown("---")
 st.sidebar.markdown("### 🤖 Select Claude Model")
 
-# Available Claude models with descriptions
+# Available Claude models with descriptions - UPDATED TO CLAUDE 4 FAMILY
 claude_models = {
-    "claude-3-5-sonnet-20241022": {
-        "name": "Claude 3.5 Sonnet",
-        "description": "Latest and most capable model with excellent reasoning and creativity",
+    "claude-sonnet-4-5-20250929": {
+        "name": "Claude Sonnet 4.5",
+        "description": "Smartest model - excellent for complex reasoning and creativity",
         "speed": "Fast",
         "cost": "Medium"
     },
-    "claude-3-sonnet-20240229": {
-        "name": "Claude 3 Sonnet", 
-        "description": "Balanced performance with strong reasoning capabilities",
+    "claude-sonnet-4-20250514": {
+        "name": "Claude Sonnet 4",
+        "description": "Highly capable with strong reasoning and balanced performance",
         "speed": "Fast",
         "cost": "Medium"
     },
-    "claude-3-haiku-20240307": {
-        "name": "Claude 3 Haiku",
-        "description": "Fastest and most cost-effective for simple tasks",
-        "speed": "Very Fast",
-        "cost": "Low"
+    "claude-opus-4-1-20250514": {
+        "name": "Claude Opus 4.1",
+        "description": "Most powerful for complex analysis and extended tasks",
+        "speed": "Moderate",
+        "cost": "High"
     },
-    "claude-3-opus-20240229": {
-        "name": "Claude 3 Opus",
-        "description": "Most powerful model for complex reasoning and analysis",
-        "speed": "Slow",
+    "claude-opus-4-20250514": {
+        "name": "Claude Opus 4",
+        "description": "Premium model for sophisticated reasoning",
+        "speed": "Moderate",
         "cost": "High"
     }
 }
 
-# Create model selection dropdown
+# Create model selection dropdown with Sonnet 4.5 as default
 selected_model_id = st.sidebar.selectbox(
     "Choose a model:",
     options=list(claude_models.keys()),
-    format_func=lambda x: claude_models[x]["name"]
+    format_func=lambda x: claude_models[x]["name"],
+    index=0  # Defaults to Claude Sonnet 4.5
 )
 
 # Display model information
@@ -79,14 +80,14 @@ st.sidebar.metric("Input Tokens", f"{st.session_state.total_input_tokens:,}")
 st.sidebar.metric("Output Tokens", f"{st.session_state.total_output_tokens:,}")
 st.sidebar.metric("Total Tokens", f"{st.session_state.total_input_tokens + st.session_state.total_output_tokens:,}")
 
-# Cost estimation (approximate rates as of 2024)
+# Cost estimation - UPDATED FOR CLAUDE 4 PRICING
 def estimate_cost(input_tokens, output_tokens, model_name):
-    # Approximate pricing per 1M tokens (input/output)
+    # Pricing per 1M tokens (input/output) - Claude 4 family
     pricing = {
-        "claude-3-5-sonnet-20241022": {"input": 3.0, "output": 15.0},
-        "claude-3-sonnet-20240229": {"input": 3.0, "output": 15.0},
-        "claude-3-haiku-20240307": {"input": 0.25, "output": 1.25},
-        "claude-3-opus-20240229": {"input": 15.0, "output": 75.0}
+        "claude-sonnet-4-5-20250929": {"input": 3.0, "output": 15.0},
+        "claude-sonnet-4-20250514": {"input": 3.0, "output": 15.0},
+        "claude-opus-4-1-20250514": {"input": 15.0, "output": 75.0},
+        "claude-opus-4-20250514": {"input": 15.0, "output": 75.0}
     }
     
     if model_name in pricing:
@@ -122,16 +123,16 @@ if st.session_state.request_history:
             st.markdown(f"Tokens: {req['input_tokens']} → {req['output_tokens']} ({req['total_tokens']} total)")
             st.markdown("---")
 
-# Model comparison section
+# Model comparison section - UPDATED RECOMMENDATIONS
 with st.sidebar.expander("📊 Model Comparison"):
     st.markdown("**Model Capabilities:**")
     for model_id, info in claude_models.items():
         st.markdown(f"• **{info['name']}**: {info['speed']} speed, {info['cost']} cost")
     
     st.markdown("**Recommendations:**")
-    st.markdown("• **Quick questions**: Claude 3 Haiku")
-    st.markdown("• **General use**: Claude 3.5 Sonnet")
-    st.markdown("• **Complex analysis**: Claude 3 Opus")
+    st.markdown("• **Best overall**: Claude Sonnet 4.5")
+    st.markdown("• **General use**: Claude Sonnet 4")
+    st.markdown("• **Complex analysis**: Claude Opus 4.1")
 
 def generate_response(input_text, model_name):
     model = ChatAnthropic(model_name=model_name, temperature=0.7, api_key=anthropic_api_key)
